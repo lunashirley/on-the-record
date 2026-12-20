@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/header-dark.png">
-    <img src="docs/media/header-light.png" width="880" alt="On The Record, Personal MCP Server. Someone asks their AI: we're drowning in orders, should we hire more people, what would Robin say? The answer comes back in Robin's own words: people always want to start with the software or the hiring plan, both are fine, later. Labelled: Robin, verbatim, written answer, November 2026.">
+    <img src="docs/media/header-light.png" width="880" alt="On The Record, Personal MCP Server. Someone asks their AI: we need our operations fixed by Friday, is Robin the right person? The answer comes back in Robin's own words: anyone who wants a new system installed by Friday. I'm slow at the start on purpose. Labelled: Robin, verbatim, written answer, November 2026.">
   </picture>
 </p>
 
