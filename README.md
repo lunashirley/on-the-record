@@ -1,6 +1,6 @@
 <h1 align="center">on-the-record</h1>
 
-<p align="center"><b>Let any AI ask about you, and get your own words back.</b><br>
+<p align="center"><b>Let AI assistants ask about you, and get your own words back.</b><br>
 A personal MCP server that serves what you actually said, labelled with where it came from.</p>
 
 <p align="center">
@@ -252,6 +252,14 @@ Start small. A good first version, in about half an hour:
 
 Every save is checked when the server rebuilds. If something is wrong, the message names the file and the fix, for example `answers/why.md: source is missing (where and when were these words said or written?)`.
 
+### Your first ten answers in twenty minutes
+
+The slow part is writing. A shortcut that keeps the answers yours: ask your own AI to interview you.
+
+> Interview me for my public profile. Ask me, one at a time, the ten questions people most often ask someone in my role before working with me, including two uncomfortable ones. Don't rephrase or improve my replies. After each answer, give it back to me as a Markdown file in this format: a header with `title` (your question), `source: Interview with my AI assistant, <month year>`, `transformation: verbatim`, `status: draft`, then my reply exactly as I typed it.
+
+The AI only asks; every word in the answer is yours, which is why `verbatim` is honest here. Read each one, publish the ones you'd stand behind, and if you dictated rather than typed, use `spoken`.
+
 ### 5. Put it online
 
 ```bash
@@ -287,7 +295,7 @@ See [Connect it to an AI client](#connect-it-to-an-ai-client). Ask it "Who is Ja
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/lunashirley/on-the-record)
 
-This copies the template into your own GitHub account and deploys the example persona to your Cloudflare account, with automatic redeploys on every push. Then edit `site.config.json` and the files in `content/` directly on GitHub; each commit goes live within a couple of minutes. You skip the terminal, but you also skip `npm run init` and the local preview, so check the build log in the Cloudflare dashboard if a change doesn't appear.
+Cloudflare's button copies the template into your own GitHub account, deploys the example persona to your Cloudflare account and redeploys on every push. Then edit `site.config.json` and the files in `content/` directly on GitHub. You skip the terminal, but you also skip `npm run init` and the local preview, so check the build log in the Cloudflare dashboard if a change doesn't appear. (This path follows Cloudflare's documented button flow and hasn't had a full test run yet. The terminal path above has been run end to end locally; `wrangler deploy` itself is the standard Cloudflare command.)
 
 ### Your own domain (optional)
 
@@ -327,7 +335,7 @@ claude mcp add --transport http jane-doe https://<your-address>/mcp
 }
 ```
 
-**ChatGPT:** with developer mode turned on (in Settings, under connectors or apps, advanced settings; the menu names change often), create a connector with your `/mcp` address and no authentication. The `search` and `fetch` tools follow the shape ChatGPT's connectors and deep research use, so results come back with citable links.
+**ChatGPT** (not yet tested with this template): with developer mode turned on (in Settings, under connectors or apps, advanced settings; the menu names change often), create a connector with your `/mcp` address and no authentication. The `search` and `fetch` tools follow the shape ChatGPT's connectors and deep research use, so results come back with citable links.
 
 **Claude Desktop through a config file**, if you prefer it to the Connectors screen (`claude_desktop_config.json`):
 
