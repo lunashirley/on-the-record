@@ -1,7 +1,13 @@
-<h1 align="center">on-the-record</h1>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/header-dark.svg">
+    <img src="docs/media/header-light.svg" width="880" alt="On The Record, Personal MCP Server: your context, in your own words, for every AI that asks about you. Beside it, an answer card: their AI asked what do you fix first, and the reply is a quote labelled verbatim with its source.">
+  </picture>
+</p>
 
-<p align="center"><b>Let AI assistants ask about you, and get your own words back.</b><br>
-A personal MCP server that serves what you actually said, labelled with where it came from.</p>
+<h1 align="center">On The Record - Personal MCP Server</h1>
+
+<p align="center"><b>When AI talks about you, let it quote you.</b></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue" alt="Code: MIT"></a>
@@ -17,25 +23,29 @@ A personal MCP server that serves what you actually said, labelled with where it
   <a href="#when-something-breaks">When something breaks</a>
 </p>
 
-People already ask AI about each other. A recruiter pastes your name into ChatGPT before a call. An investor asks Claude what you think about pricing. A conference organiser asks for a speaker bio. The AI answers from whatever it scraped, fills the gaps with plausible guesses, and states both with the same confidence. (Ask one about yourself sometime. It's humbling.)
+More and more first impressions now happen without you in the room. A recruiter asks ChatGPT about you before the call. An investor asks Claude how you think about pricing. A founder you've never met asks whether you're the right advisor. Each of them gets an answer, stitched together from whatever was scraped, with the gaps filled in confidently. (Ask one about yourself sometime. It's humbling.)
 
-**on-the-record is a template for publishing an agent-readable profile of yourself as an MCP server.** You write your answers in Markdown, label where each one came from, and deploy it free on Cloudflare. Any AI client that speaks MCP (Claude, ChatGPT, Cursor and others) can then read your own words, quote them with their source, and tell its user when your material doesn't cover a question. There is no database, no model inside, nothing to sign in to and no record of what visitors ask.
+That used to be what reputation and long coffees were for. On The Record gives you a seat at that table again: your personal context, published in a form AI assistants can read and quote. How you think, what you've done, how you decide, how you sound, where you're at your best and where someone else would serve better. All of it in your own words, each piece labelled with where it came from, so when someone's AI asks about you, it hears it from you.
+
+**Under the hood it's a small MCP server you own,** made from this template in under an hour and hosted free on Cloudflare. You write in Markdown; AI clients that speak MCP (Claude, ChatGPT, Cursor and others) read it, quote it with its source, and say so when your material doesn't cover a question. No database, no model inside, nothing for visitors to sign in to, and no record of what they ask.
 
 ## Why I built it
 
-My website is the short version of me. I wanted the AI tools people use to ask about me to have the long version, in my own words, each answer labelled with where it came from, and to say "not covered" instead of improvising. So I built a small server for that, and it runs at [mcp.lunashirley.work](https://mcp.lunashirley.work).
+My website is the short version of me, and a CV is shorter still. Neither holds what people actually want to know before working with someone: how I decide, what I'd push back on, what's hard about working with me, where I'm the wrong person to call. That context used to travel by reputation. Now it increasingly travels through AI, so I wanted mine to be accurate, in my words, and honest about where it stops. So I built a small server for it, and it runs at [mcp.lunashirley.work](https://mcp.lunashirley.work).
 
-This repo is the same engine with my content taken out and a fictional person, Robin, put in, so you can swap in your own in under an hour. The honest tradeoff: you still have to write the answers. No template can do that part for you, and it's also the part that makes the whole thing worth connecting to.
+This repo is the same engine with my content taken out and a fictional person, Robin, put in, so you can make it yours. The honest tradeoff: you still have to write the answers. No template can do that part for you, and it's also the part that makes it feel like you.
 
-## What makes it different
+## What you get
 
-A website is written for people who'll read the whole page. An AI reads differently: it wants a specific answer, it needs to know how much to trust it, and when it can't find one it tends to make one up. on-the-record is built around those three facts.
+A website is written for people who'll read the whole page. An AI reads differently: it wants a specific answer, it needs to know how much to trust it, and when it can't find one it tends to make one up. On The Record is built for that reader.
 
+- **A digital you that doesn't improvise.** It isn't a chatbot pretending to be you. It's your material, served as written, with instructions telling the visiting AI to keep your words and its own reasoning apart.
+- **The context that usually takes a coffee.** Beyond the CV: how you decide, how you sound, how you like to work, the story behind your results. Optional context layers let a visitor's AI review a plan the way you would, or adapt your way of working to theirs.
 - **Your words, with provenance.** Every answer carries a source line ("Podcast X, episode 12, May 2026") and a label for what happened to it on the way: `verbatim`, `edited`, `spoken`, `translated` or `website`. Longer write-ups made with AI help are labelled `ai-assisted`. The visiting AI is told what each label means and to say which one it is quoting.
-- **No hallucination surface inside the server.** The server has no language model. It cannot invent, summarise or "improve" anything: it hands over files you wrote, and instructs the visiting AI to keep your words and its own reasoning visibly apart and to say "not covered" instead of guessing.
+- **Nothing inside that can make things up.** The server has no language model. It can't invent, summarise or "improve" anything: it hands over files you wrote, and tells the visiting AI to say "not covered" instead of guessing.
 - **Zero data collection.** Nobody signs in. The server logs which tool was called and which topic was picked from a fixed list, and nothing else. The one tool that takes free text (`search`) uses the query to rank your material and never stores or logs it. It cannot pass messages to you.
 - **Free, boring hosting.** One Cloudflare Worker on the free plan (100,000 requests a day). No server to patch, no database to back up, no model bill. Content is bundled into the Worker at deploy time.
-- **Built-in honesty about fit.** An optional fit guide says where your experience helps and where someone else would serve better, and the visiting AI is told to weigh "not a fit" as heavily as "fit".
+- **Honest about fit.** An optional fit guide says where your experience helps and where someone else would serve better, and the visiting AI is told to weigh "not a fit" as heavily as "fit".
 - **Gates that stop embarrassing mistakes.** Drafts never go live. A published file that still has an `[EDIT: ...]` placeholder stops the deploy. So does anything that looks like an email address, phone number, API key or local file path.
 
 ## Who it's for
@@ -48,7 +58,7 @@ Some concrete moments it is built for:
 - **A peer using you as a reviewer.** "What would Robin say about this plan?" runs their plan through the public edition of your decision checklist, ties every finding to a principle you published, and labels anything beyond it as extrapolation.
 - **Inbound qualification.** Before someone emails you, their AI checks your fit guide against their situation and tells them honestly whether you're the right person, and who might be if you're not.
 - **Conference organisers and journalists.** They get your bio, your positions on a topic and quotable lines with sources, without a back-and-forth.
-- **Your own AI.** Connect your own server to your own Claude or ChatGPT, and every chat can read your principles, voice and context without you pasting them in again.
+- **Your own AI.** Connect your own server to your own Claude or ChatGPT, and every chat starts out knowing your principles, voice and context, without you pasting them in again.
 
 ## What a visiting AI experiences
 
@@ -438,7 +448,7 @@ Your copy doesn't update itself. To pull improvements, add this repository as a 
 
 ## Limits and non-goals
 
-- **It's not a chatbot of you.** There's no persona and no "talk to my AI twin". It serves your material; the visitor's AI does the talking and is told to keep your words and its reasoning apart.
+- **It represents you; it doesn't impersonate you.** There's no persona and no "talk to my AI twin". It serves your material; the visitor's AI does the talking and is told to keep your words and its reasoning apart.
 - **It doesn't learn.** Nothing a visitor says changes the server. You update it by editing files.
 - **It doesn't verify you're you.** Anyone can publish a server under any name. Link to yours from places people already trust, like your website or LinkedIn.
 - **No analytics.** You won't know who asked what, by design.

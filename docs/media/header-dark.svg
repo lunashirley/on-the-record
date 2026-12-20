@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="t d">
+  <title id="t">On The Record: Personal MCP Server</title>
+  <desc id="d">The project name beside an answer card: a quote in the person's own words, labelled verbatim, with its source.</desc>
+  <rect width="1280" height="420" rx="18" fill="#0E1015"/>
+  <rect x="0.5" y="0.5" width="1279" height="419" rx="17.5" fill="none" stroke="#232733"/>
+  <g font-family="Georgia, 'Times New Roman', serif">
+    <text x="76" y="148" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="600" letter-spacing="4" fill="#9AA6C4">PERSONAL MCP SERVER</text>
+    <text x="72" y="232" font-size="84" fill="#C9A45A">On The Record</text>
+    <text x="76" y="286" font-size="25" fill="#ECE7DC">Your context, in your own words,</text>
+    <text x="76" y="320" font-size="25" fill="#ECE7DC">for every AI that asks about you.</text>
+    <rect x="76" y="352" width="56" height="3" rx="1.5" fill="#B0893C"/>
+  </g>
+  <g transform="translate(752 60)">
+    <rect x="16" y="16" width="440" height="272" rx="14" fill="#12151C" stroke="#232733"/>
+    <rect width="440" height="272" rx="14" fill="#161A22" stroke="#2A2F3B"/>
+    <text x="30" y="44" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" fill="#8A91A3">Their AI asked: what do you fix first?</text>
+    <text x="24" y="122" font-family="Georgia, serif" font-size="80" fill="#B0893C">“</text>
+    <g font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="25" fill="#ECE7DC">
+      <text x="72" y="104">I follow one order and walk</text>
+      <text x="72" y="138">it backwards from the</text>
+      <text x="72" y="172">customer.</text>
+    </g>
+    <line x1="30" y1="204" x2="410" y2="204" stroke="#252A35"/>
+    <rect x="30" y="222" width="96" height="30" rx="15" fill="#B0893C" fill-opacity="0.2"/>
+    <text x="78" y="242" text-anchor="middle" font-family="ui-monospace, Consolas, 'Courier New', monospace" font-size="15" fill="#D9B872">verbatim</text>
+    <text x="140" y="242" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" fill="#A3A9B8">Written answer, November 2026</text>
+  </g>
+</svg>

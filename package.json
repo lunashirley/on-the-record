@@ -1,7 +1,7 @@
 {
   "name": "on-the-record",
   "version": "1.0.0",
-  "description": "Publish an agent-readable profile of yourself as an MCP server: your own words, labelled with where they came from, on free Cloudflare hosting.",
+  "description": "On The Record - Personal MCP Server. Your personal context, in your own words, for every AI that asks about you.",
   "license": "MIT",
   "type": "module",
   "private": true,
