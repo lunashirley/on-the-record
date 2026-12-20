@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/header-dark.svg">
-    <img src="docs/media/header-light.svg" width="880" alt="On The Record, Personal MCP Server: your context, in your own words, for every AI that asks about you. Beside it, an answer card: their AI asked what do you fix first, and the reply is a quote labelled verbatim with its source.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/header-dark.png">
+    <img src="docs/media/header-light.png" width="880" alt="On The Record, Personal MCP Server. Someone asks their AI: we're drowning in orders, should we hire more people, what would Robin say? The answer comes back in Robin's own words: people always want to start with the software or the hiring plan, both are fine, later. Labelled: Robin, verbatim, written answer, November 2026.">
   </picture>
 </p>
 
