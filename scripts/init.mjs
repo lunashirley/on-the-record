@@ -81,6 +81,13 @@ if (problems.length) {
 }
 writeFileSync(CONFIG, JSON.stringify(config, null, 2) + "\n");
 
+// glama.json names the listing's maintainers on Glama; the template's own must not travel into copies.
+const glamaFile = join(ROOT, "glama.json");
+if (existsSync(glamaFile)) {
+  if (github_user) writeFileSync(glamaFile, JSON.stringify({ $schema: "https://glama.ai/mcp/schemas/server.json", maintainers: [github_user] }, null, 2) + "\n");
+  else rmSync(glamaFile);
+}
+
 const wranglerFile = join(ROOT, "wrangler.jsonc");
 writeFileSync(wranglerFile, readFileSync(wranglerFile, "utf8").replace(/"name": "[^"]*"/, `"name": "${config.server_id}"`));
 

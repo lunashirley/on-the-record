@@ -510,6 +510,7 @@ scripts/
   smoke.mjs         connects like an AI client and prints what it gets
   audit.mjs         pulls everything a visitor can get and scans it for leaks
   registry.mjs      writes server.json for the MCP Registry
+glama.json          your maintainer entry for the Glama directory (init sets it to your GitHub user)
 test/
   engine.test.ts    the engine against a built-in fixture: config, pronouns, which tools appear, provenance, search, feed
   content.test.ts   your own content as it is now: nothing draft served, every answer sourced, names in step
