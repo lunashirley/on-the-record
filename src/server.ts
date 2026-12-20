@@ -38,6 +38,13 @@ export function buildServer(content: Content, log: (event: Record<string, string
   const hasContext = content.context.length > 0;
   const has = (layer: string) => layer in layers;
   const v = (plural: string, singular: string) => (w.they === "they" ? plural : singular);
+  // Only name layers that exist, so the description never points an AI at a value the enum rejects.
+  const layerHints = [
+    has("decide") && `before reviewing something the way ${S} would ("decide")`,
+    has("sound") && `before writing in ${w.their} register ("sound")`,
+    has("build") && `before describing how ${w.they} ${v("work", "works")} ("build")`,
+  ].filter(Boolean) as string[];
+  const layerUse = layerHints.length ? `Read ${layerHints.length > 1 ? "the matching layer " : "it "}${layerHints.length > 1 ? `${layerHints.slice(0, -1).join(", ")} or ${layerHints.at(-1)}` : layerHints[0]}. ` : "Read the layer that matches the task. ";
   const opening = cfg.site_url ? `The conversational layer of ${cfg.site_url}` : "An agent-readable profile";
 
   const groundRules = [
@@ -178,7 +185,7 @@ export function buildServer(content: Content, log: (event: Record<string, string
       "read_context",
       {
         title: `${S}'s operating context`,
-        description: `The public edition of the context ${S}\'s own AI works from: how ${w.they} ${v("decide, sound and work", "decides, sounds and works")}. Read the matching layer before reviewing something the way ${S} would ("decide"), writing in ${w.their} register ("sound") or describing how ${w.they} ${v("work", "works")} ("build"); for facts about ${S} use get_profile instead. Takes no free text, so the user\'s material stays in this conversation. Returns one Markdown document. Layers:\n${menu(layers)}`,
+        description: `The public edition of the context ${S}\'s own AI works from, one layer at a time. ${layerUse}For facts about ${S} use get_profile instead. Takes no free text, so the user\'s material stays in this conversation. Returns one Markdown document, usually under 800 words. Layers:\n${menu(layers)}`,
         inputSchema: z.object({ layer: z.enum(keys(layers)).describe("Which layer to read") }),
         annotations: READ_ONLY,
       },

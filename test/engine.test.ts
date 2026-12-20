@@ -74,6 +74,13 @@ describe("tools and prompts appear only when their content exists", () => {
     }
   });
 
+  it("read_context only names layers that exist", async () => {
+    const d = (await (await connect(live())).listTools()).tools.find((x) => x.name === "read_context")?.description ?? "";
+    expect(d).toContain('("decide")');
+    expect(d).toContain('("sound")');
+    expect(d).not.toContain('"build"');
+  });
+
   it("a build layer adds the work-like prompt", async () => {
     const c = live({ context: [{ slug: "build", title: "B", summary: "S", status: "published", body: "x" }] });
     expect((await (await connect(c)).listPrompts()).prompts.map((p) => p.name)).toContain("work-like-kim");
