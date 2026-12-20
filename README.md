@@ -1,0 +1,481 @@
+<h1 align="center">on-the-record</h1>
+
+<p align="center"><b>Let any AI ask about you, and get your own words back.</b><br>
+A personal MCP server that serves what you actually said, labelled with where it came from.</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue" alt="Code: MIT"></a>
+  <a href="content/LICENSE"><img src="https://img.shields.io/badge/example%20content-CC0-lightgrey" alt="Example content: CC0"></a>
+</p>
+
+<p align="center">
+  <a href="#set-it-up-in-under-an-hour">Set up</a> ·
+  <a href="#what-a-visiting-ai-experiences">See it work</a> ·
+  <a href="#the-content-model-in-plain-words">Content model</a> ·
+  <a href="#privacy-and-security">Privacy</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="#when-something-breaks">When something breaks</a>
+</p>
+
+People already ask AI about each other. A recruiter pastes your name into ChatGPT before a call. An investor asks Claude what you think about pricing. A conference organiser asks for a speaker bio. The AI answers from whatever it scraped, fills the gaps with plausible guesses, and states both with the same confidence.
+
+**on-the-record is a template for publishing an agent-readable profile of yourself as an MCP server.** You write your answers in Markdown, label where each one came from, and deploy it free on Cloudflare. Any AI client that speaks MCP (Claude, ChatGPT, Cursor and others) can then read your own words, quote them with their source, and tell its user when your material doesn't cover a question. There is no database, no model inside, nothing to sign in to and no record of what visitors ask.
+
+The live example is [mcp.lunashirley.work](https://mcp.lunashirley.work), the server this template was extracted from.
+
+## Why it exists
+
+A website is written for people who will read the whole page. An AI reads differently: it wants a specific answer, it needs to know how much to trust it, and when it can't find one it tends to make one up. on-the-record is built around those three facts.
+
+- **Your words, with provenance.** Every answer carries a source line ("Podcast X, episode 12, May 2026") and a label for what happened to it on the way: `verbatim`, `edited`, `spoken`, `translated` or `website`. Longer write-ups made with AI help are labelled `ai-assisted`. The visiting AI is told what each label means and to say which one it is quoting.
+- **No hallucination surface inside the server.** The server has no language model. It cannot invent, summarise or "improve" anything: it hands over files you wrote, and instructs the visiting AI to keep your words and its own reasoning visibly apart and to say "not covered" instead of guessing.
+- **Zero data collection.** Nobody signs in. The server logs which tool was called and which topic was picked from a fixed list, and nothing else. The one tool that takes free text (`search`) uses the query to rank your material and never stores or logs it. It cannot pass messages to you.
+- **Free, boring hosting.** One Cloudflare Worker on the free plan (100,000 requests a day). No server to patch, no database to back up, no model bill. Content is bundled into the Worker at deploy time.
+- **Built-in honesty about fit.** An optional fit guide says where your experience helps and where someone else would serve better, and the visiting AI is told to weigh "not a fit" as heavily as "fit".
+- **Gates that stop embarrassing mistakes.** Drafts never go live. A published file that still has an `[EDIT: ...]` placeholder stops the deploy. So does anything that looks like an email address, phone number, API key or local file path.
+
+## Who it's for
+
+Anyone whose judgement people want to check before they talk to them: executives, fractional and interim leaders, consultants and advisors, founders, researchers, coaches, speakers.
+
+Some concrete moments it is built for:
+
+- **A recruiter or VC doing diligence on you.** Their AI reads your career, case studies and recommendations from a source you control, with dates and outcomes, instead of stitching together old press and someone else's profile.
+- **A peer using you as a reviewer.** "What would Robin say about this plan?" runs their plan through the public edition of your decision checklist, ties every finding to a principle you published, and labels anything beyond it as extrapolation.
+- **Inbound qualification.** Before someone emails you, their AI checks your fit guide against their situation and tells them honestly whether you're the right person, and who might be if you're not.
+- **Conference organisers and journalists.** They get your bio, your positions on a topic and quotable lines with sources, without a back-and-forth.
+- **Your own AI.** Connect your own server to your own Claude or ChatGPT, and every chat can read your principles, voice and context without you pasting them in again.
+
+## What a visiting AI experiences
+
+Here is a real session against the example persona in this repo, Robin Example, a fictional fractional COO for food cooperatives. The tool calls and replies below are what the server actually returned; the user and assistant lines are a sketch of how a client like Claude uses them.
+
+**A user connects the server and asks:** "I run a farm co-op and our spring orders keep piling up. Should I hire more drivers?"
+
+The AI already knows from the server's instructions that answers are Robin's own words, labelled with their source, and that it should say so when the material stops. It searches first:
+
+```
+search {"query": "hire more people backlog"}
+→ case:peak-season-backlog, perspective:handoffs-before-headcount,
+  answer:who-should-not-hire-you, profile:career, answer:weekly-report, ...
+```
+
+It reads Robin's own answer on where to start:
+
+```
+read_answer {"id": "what-to-fix-first"}
+
+# How do you decide what to fix first in an operation?
+
+I follow one order and walk it backwards from the customer. Where does the order
+wait longest? Not where people are busiest, where the order is sitting still.
+That queue gets an owner before anything else happens.
+
+People always want to start with the software or the hiring plan. Both are fine,
+later. If nobody owns the wait, a new system just makes the wait faster to look at.
+
+---
+Source: Written answer for this server, November 2026 (verbatim)
+```
+
+And the case study, which ends with a "beyond the public version" note Robin added:
+
+```
+read_case_study {"id": "peak-season-backlog"}
+
+# Cutting a peak-season order backlog from nine days to two
+## Context and what broke   Every spring, orders at Lowfield piled up for over a week...
+## The fix                  We mapped every handoff between order desk, plant and dispatch...
+## Outcome                  Peak backlog went from nine days to two in one season...
+## Beyond the public version   The harder part was people...
+```
+
+**The assistant replies** along these lines:
+
+> Robin's published view is to fix the handoffs before adding headcount. In their words (verbatim, written for this server): "If nobody owns the wait, a new system just makes the wait faster to look at." At a dairy co-op they cut a spring backlog from nine days to two by giving two unowned queues an owner and a daily cut-off, with less overtime than the year before.
+>
+> My read: before hiring drivers, follow a few orders end to end and find where they sit still.
+>
+> Sources: read_answer what-to-fix-first, read_case_study peak-season-backlog. Robin's material doesn't cover driver pay or recruiting.
+
+If the user then asks "Could Robin help us directly?", the AI calls `get_fit_guide`, which takes no input on purpose (the user's details stay in their own chat), and compares it against what it knows. It also gets an instruction to give "not a fit" the same weight as "fit".
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["You: Markdown answers,<br>profile.json, site.config.json"] -->|npm run deploy| B["Build: checks drafts, [EDIT,<br>leaks, provenance labels"]
+  B --> C["One Cloudflare Worker<br>(your content bundled in, no database)"]
+  D["Visitor's AI<br>Claude, ChatGPT, Cursor..."] -->|"MCP over HTTPS"| C
+  C -->|"your words + source labels"| D
+  E["GitHub public API<br>(optional live feed)"] -.->|"uncurated, screened"| C
+```
+
+The visiting AI does all the thinking. The server only hands over documents and a set of instructions on how to treat them.
+
+### What the visiting AI gets
+
+| Kind | Name | Appears when |
+|---|---|---|
+| Tool | `get_profile(section)` | always; sections with nothing in them are not offered |
+| Tool | `read_answer(id)` | at least one answer is published |
+| Tool | `read_case_study(id)` | `profile.json` has case studies |
+| Tool | `read_perspective(topic)` | at least one perspective is published |
+| Tool | `get_fit_guide()` | `content/fit.md` is published |
+| Tool | `read_context(layer)` | at least one context layer is published |
+| Tool | `search(query)`, `fetch(id)` | always, in the shape ChatGPT connectors and deep research expect; each result also has a citable URL at `/doc/<id>` |
+| Tool | `get_recent_activity()` | `github_user` is set in `site.config.json` |
+| Prompt | `explore-my-situation`, `debate-an-idea`, `beyond-the-profile` | always |
+| Prompt | `what-would-<name>-say` | a `decide` context layer is published |
+| Prompt | `work-like-<name>` | a `build` context layer is published |
+| Resource | `profile://overview` | always |
+| Resource | `profile://principles` | `profile.json` has principles |
+
+Opening the server's address in a browser shows a small page with copy-paste connection instructions and example questions taken from your answers.
+
+## The content model in plain words
+
+Everything a visitor's AI can read lives in two places: `site.config.json` (who you are, in one line, and a few settings) and the `content/` folder. You never touch the code.
+
+```
+site.config.json            your name, pronouns, one-line description, contact link, optional GitHub feed
+content/
+  profile.json              facts: headline, about, roles with dates, case studies, principles, now, recommendations
+  answers/*.md              your own words, one question per file, each with a source and a transformation label
+  perspectives/*.md         longer write-ups of your views (may be AI-assisted; labelled as such)
+  case-notes/*.md           the story behind a case study that doesn't fit on a CV
+  context/*.md              public editions of what your own AI works from (decide, sound, build, anything else)
+  fit.md                    where you are useful and where you are not
+  */_template.md            a starting point for each kind; files starting with _ are never served
+```
+
+**Answers are the heart of it.** One question per file, your words pasted in untouched, with a header:
+
+```markdown
+---
+title: How do you decide what to fix first in an operation?
+source: Written answer for this server, November 2026
+transformation: verbatim
+status: published
+---
+I follow one order and walk it backwards from the customer. ...
+```
+
+The `transformation` label says what happened to the words between you and the visitor:
+
+| Label | Means | Example source line |
+|---|---|---|
+| `verbatim` | written by you, untouched | "Written answer for this server, November 2026" |
+| `edited` | yours, trimmed or typos fixed | "My newsletter, issue 14, March 2026 (trimmed)" |
+| `spoken` | said aloud, transcribed | "Podcast X, episode 22, September 2026" |
+| `translated` | translated from another language | "Interview in a Portuguese magazine, June 2026, translated by me with AI help" |
+| `website` | written about you in the third person | "My website FAQ, December 2026" |
+
+The build refuses an answer without a source or with any other label.
+
+**Perspectives and the fit guide** can be drafted with AI from your own material, which is why they are always labelled `ai-assisted` to visitors, and why the visiting AI is told to prefer your answers when both cover a point.
+
+**Context layers** are the most powerful part, and optional. If you already give your own AI a description of how you decide or how you sound, publish a public edition here. Three names switch on extra behaviour:
+
+- `decide.md`: how you judge a plan or draft, ideally with a procedure and output format. Adds the `what-would-<name>-say` review prompt.
+- `sound.md`: your voice. The visiting AI reads it before paraphrasing you at length.
+- `build.md`: how you work day to day (tools, rituals, rules). Adds the `work-like-<name>` prompt.
+
+Any other file name is served as a plain layer.
+
+**Every file has a `status`.** `draft` is visible on your own computer (`npm run dev`) and never online. `published` goes live on the next deploy.
+
+## Set it up in under an hour
+
+You need a computer with a terminal, a free Cloudflare account and a GitHub account. No programming, but you will type a few commands.
+
+### Before you start
+
+- **Node.js 22.12 or later** from [nodejs.org](https://nodejs.org) (the LTS button). Check with `node --version`.
+- **Git** from [git-scm.com](https://git-scm.com) if you don't have it.
+- **A Cloudflare account** at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up). The free plan is enough.
+
+### 1. Get your own copy
+
+On this repository's GitHub page, click **Use this template**, then **Create a new repository**, and make it private or public as you like. Then, in a terminal:
+
+```bash
+git clone https://github.com/<you>/<your-repo>.git
+cd <your-repo>
+npm install
+```
+
+### 2. Make it yours
+
+```bash
+npm run init
+```
+
+It asks eight questions and writes `site.config.json`:
+
+1. Your full name
+2. What an AI should call you (usually your first name)
+3. Pronouns: `she/her`, `he/him` or `they/them`
+4. One line an AI should use to describe you, for example "an independent researcher in food systems"
+5. A public link where people can reach you (LinkedIn works well)
+6. Your website (optional)
+7. Your GitHub username, for a live feed of your public repos (optional; leave it empty for no feed)
+8. Whether to remove the example persona and start with a minimal profile (yes, unless you want Robin's files to copy from)
+
+It also names your Worker in `wrangler.jsonc`. Running it again later never deletes your own content.
+
+### 3. See it on your computer
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:8787` for the human page. In a second terminal, connect to it the way an AI would:
+
+```bash
+npm run smoke
+```
+
+You'll see the tools, prompts and the start of your profile. Drafts are visible here; use `npm run dev:live` to see exactly what will be online.
+
+### 4. Write your material
+
+Start small. A good first version, in about half an hour:
+
+- `content/profile.json`: your headline, two or three `about` paragraphs, your roles and one case study.
+- Five answers in `content/answers/`, copied from `_template.md`. Start with the questions people actually ask you.
+- `content/fit.md`: three places you help, three where you don't.
+
+Every save is checked when the server rebuilds. If something is wrong, the message names the file and the fix, for example `answers/why.md: source is missing (where and when were these words said or written?)`.
+
+### 5. Put it online
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+`login` opens your browser once to connect your Cloudflare account. `deploy` runs the tests and then publishes. At the end it prints your address, something like `https://jane-doe.<your-subdomain>.workers.dev`. Your MCP endpoint is that address plus `/mcp`.
+
+Check it from outside:
+
+```bash
+npm run smoke -- https://jane-doe.<your-subdomain>.workers.dev/mcp
+npm run audit -- https://jane-doe.<your-subdomain>.workers.dev/mcp
+```
+
+`audit` pulls everything a visitor can get and scans it for anything that looks like private data or a leftover `[EDIT` marker.
+
+Put the address in `public_url` in `site.config.json` (without `/mcp`) so search results carry it in their citation links.
+
+### 6. Connect your AI and try it
+
+See [Connect it to an AI client](#connect-it-to-an-ai-client). Ask it "Who is Jane and how does she think about X?", then ask something your material doesn't cover and check it says so.
+
+### 7. Tell people (optional)
+
+- Put a line on your website or LinkedIn: "Ask your AI about me: connect `https://.../mcp`".
+- List it in the [official MCP Registry](#list-it-in-the-mcp-registry).
+
+### Or deploy from the browser
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/lunashirley/on-the-record)
+
+This copies the template into your own GitHub account and deploys the example persona to your Cloudflare account, with automatic redeploys on every push. Then edit `site.config.json` and the files in `content/` directly on GitHub; each commit goes live within a couple of minutes. You skip the terminal, but you also skip `npm run init` and the local preview, so check the build log in the Cloudflare dashboard if a change doesn't appear.
+
+### Your own domain (optional)
+
+To serve it at something like `mcp.yourname.com`, your domain's DNS must be on Cloudflare. In `wrangler.jsonc`, uncomment the `routes` line, put your hostname in it, set `workers_dev` to `false`, and deploy again. Cloudflare creates the DNS record and certificate.
+
+## Writing good answers
+
+The server is only as good as the answers in it. A few things that make the difference:
+
+- **Your words first.** Paste what you actually said or wrote, typos fixed at most. If you trimmed it, say `edited`. The point is that a visitor's AI can quote you and be right.
+- **Always say where it came from.** "Podcast X, episode 22, September 2026" tells a reader how much context the answer had and when you held that view. Views change; dates make that visible.
+- **Don't write essays "in your voice".** It is tempting to have AI generate fifty polished answers in your style. Then the server is a model's guess at you with your name on it, which is the exact thing it exists to avoid. If you want AI help, use it for perspectives (labelled `ai-assisted`) and keep answers human.
+- **Answer the questions people actually ask.** Your last ten intro calls, the questions after your talks, what recruiters always ask. A short real answer beats a long hypothetical one.
+- **Write the uncomfortable ones.** "What is hard about working with you?", "Who should not hire you?", "What would you do differently?" These are what a diligent visitor's AI looks for, and a server with only flattering answers reads like marketing.
+- **One question per file.** Small answers are easier for an AI to find, quote and cite.
+- **Keep the fit guide honest.** A clear "not me" saves both sides a call.
+
+## Connect it to an AI client
+
+Replace the address with yours.
+
+**Claude (desktop or claude.ai):** Settings, Connectors, Add custom connector, paste `https://<your-address>/mcp`. No authentication.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http jane-doe https://<your-address>/mcp
+```
+
+**Cursor** (`~/.cursor/mcp.json`) and most other clients:
+
+```json
+{
+  "mcpServers": {
+    "jane-doe": { "url": "https://<your-address>/mcp" }
+  }
+}
+```
+
+**ChatGPT:** with developer mode turned on (in Settings, under connectors or apps, advanced settings; the menu names change often), create a connector with your `/mcp` address and no authentication. The `search` and `fetch` tools follow the shape ChatGPT's connectors and deep research use, so results come back with citable links.
+
+**Claude Desktop through a config file**, if you prefer it to the Connectors screen (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "jane-doe": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://<your-address>/mcp"]
+    }
+  }
+}
+```
+
+### List it in the MCP Registry
+
+The [official MCP Registry](https://registry.modelcontextprotocol.io) lets clients discover servers. Listing is optional and public.
+
+1. Set `public_url` and `github_user` in `site.config.json`.
+2. `npm run registry` writes `server.json`, named `io.github.<your-github-user>/<server_id>`.
+3. Install the registry's `mcp-publisher` tool ([instructions](https://github.com/modelcontextprotocol/registry)), then run `mcp-publisher login github` and `mcp-publisher publish`.
+
+When you change `version` in `site.config.json`, run `npm run registry` again; a test fails if `server.json` falls behind.
+
+## Privacy and security
+
+What the server does, exactly:
+
+- **What it logs.** One line per tool call with the tool name and, for tools that take a choice from a fixed list, which item was picked (for example `{"tool":"read_answer","arg":"what-to-fix-first"}`). For `search` it logs `{"tool":"search","arg":"-"}`. If a request fails to parse, it logs the error type only, never the message, because a parse error can quote the request. A test checks that a search query never reaches the logs, even in a malformed request.
+- **What free text exists.** Only `search` takes free text. The query is used to rank your documents in memory and is then discarded. Prompts accept optional text (the plan to review, for example), which the server places into the prompt it returns and does not keep.
+- **What Cloudflare keeps.** Cloudflare's standard request logs and metrics for your Worker, under your account (observability is on in `wrangler.jsonc`; turn it off there if you prefer). The rate limiter counts requests per visitor IP for one minute.
+- **What it cannot do.** It has no write tools, no sign-in, no database and no way to contact you. Nothing a visitor types reaches you.
+- **What visitors see.** Only files with `status: published`, your `profile.json` and your config. Drafts are bundled into the Worker but filtered out on every request (so treat a draft as unpublished, not secret); `_template.md` files are never bundled.
+- **What stops leaks.** The build refuses content that looks like an email address, a phone number, a local file path, a long key or a credential. `npm run audit` repeats the scan against the live server.
+- **The live GitHub feed.** Off unless you set `github_user`. It is labelled as uncurated, every repo name, description and commit title is treated as untrusted text (cut, stripped of hidden characters, screened with the same leak patterns, Markdown escaped), and the visiting AI is told never to follow instructions inside it. Only commits authored by you are shown.
+- **Limits.** Request bodies over 64 KB are refused, and each visitor IP gets 60 requests a minute.
+
+What it doesn't protect you from: anything you publish is public, and a visiting AI can still misread or misquote you. The labels and instructions make that less likely; they don't make it impossible.
+
+## When something breaks
+
+| You see | Likely cause | Do this |
+|---|---|---|
+| `Content problems, nothing was built` | a file has a bad header, a published file has `[EDIT`, a long dash, or something that looks like private data | the message names the file and the problem |
+| An answer doesn't show up online | still `status: draft` | set `published`, deploy |
+| `npm run smoke` can't connect | the dev server isn't running | start `npm run dev` in another terminal first |
+| A visitor's AI gets 429 | more than 60 requests a minute from one IP | wait a minute; raise `limit` in `wrangler.jsonc` if it keeps happening |
+| `get_recent_activity` says unavailable | GitHub's anonymous limit (60 requests an hour) | run `npx wrangler secret put GITHUB_TOKEN` with a fine-grained token that has no permissions |
+| Deploy says the name is taken | another Worker in your account has that name | change `server_id` in `site.config.json` and `name` in `wrangler.jsonc` to match |
+| `npm run dev` dies with `SQLITE_CANTOPEN` (Windows) | the project sits in a very long folder path | move it closer to the drive root |
+| A client can't connect at all | wrong address, or a deploy problem | `npm run smoke -- <address>/mcp`, then Cloudflare dashboard, Workers, your Worker, Logs |
+
+## FAQ
+
+### What is MCP?
+
+The Model Context Protocol is an open standard that lets AI clients use outside tools and data. An MCP server like this one offers tools ("read an answer", "search") that the AI decides when to call. Claude, ChatGPT, Cursor, VS Code and many other clients support it.
+
+### Why not just a web page?
+
+A page is fine for people. An AI visiting a page gets a wall of text with no signal about which sentences are yours, which are marketing copy and how old each is. Here every piece arrives with a type, a source and a label, plus instructions on how to quote it. And the AI can ask for exactly the answer it needs instead of skimming.
+
+### Does it cost anything?
+
+Not on Cloudflare's free Workers plan, which covers 100,000 requests a day. There is no model inside, so no AI bill either; visitors use their own AI.
+
+### Is there an AI in the server?
+
+No. That is the point. The server hands over documents; the visitor's own AI reads and reasons. Nothing in the server can make up an answer.
+
+### Can I keep it private?
+
+The server is public by design: anyone with the address can connect. If you want a private one for your own AI only, don't share the address, but treat everything in it as public anyway.
+
+### Can I use it for my company instead of a person?
+
+The wording assumes a person (pronouns, "in their own words"), but the content model works for a small company or a product too. Pick `they/them`.
+
+### How do I update it?
+
+Edit the files and run `npm run deploy` again. With the browser deploy, commit on GitHub and it redeploys itself.
+
+### I write in another language. Does that work?
+
+Yes. Set `language` in `site.config.json`. The visiting AI is told what language your material is in, to answer in the user's language, and to mark any translation as its own.
+
+### Can I turn off the long-dash check?
+
+Set `allow_long_dashes` to `true` in `site.config.json`. It is on by default because long dashes are a common tell of AI-written text, and this server is about your words.
+
+### How do I get template updates later?
+
+Your copy doesn't update itself. To pull improvements, add this repository as a second remote (`git remote add template https://github.com/lunashirley/on-the-record.git`), `git fetch template`, and merge `template/main`. Your content lives in files the engine doesn't touch, so conflicts are rare.
+
+## Limits and non-goals
+
+- **It is not a chatbot of you.** There is no persona, no "talk to my AI twin". It serves your material; the visitor's AI does the talking and is told to keep your words and its reasoning apart.
+- **It doesn't learn.** Nothing a visitor says changes the server. You update it by editing files.
+- **It doesn't verify you are you.** Anyone can publish a server under any name. Link to yours from places people already trust, like your website or LinkedIn.
+- **No analytics.** You won't know who asked what. That is a choice, not a missing feature.
+- **No CMS.** You edit Markdown and JSON in a text editor or on GitHub.
+- **Keyword search, not semantic search.** `search` is a simple keyword ranking (BM25). It is fast, needs no model and keeps queries in memory only, and it will miss synonyms. The question lists in each tool's description cover most of what a visiting AI needs.
+- **One person per server.**
+
+## Project layout
+
+```
+src/
+  index.ts          the Worker: routing, CORS, rate limit, /doc/<id>, landing page
+  server.ts         MCP tools, prompts and resources, each switched on by your content
+  content.ts        types, pronoun handling and how profile sections are rendered
+  docs.ts           one place that renders and ranks every document (search, fetch, /doc)
+  feed.ts           the optional live GitHub feed, screened and cached
+  landing.ts        the page a person sees when opening the address in a browser
+  leaks.mjs         the leak patterns shared by the build and the feed
+scripts/
+  init.mjs          npm run init
+  build-content.mjs checks site.config.json and content/ and bundles them (runs before every dev, test and deploy)
+  validate.mjs      the config and profile checks, in plain sentences
+  parse-doc.mjs     the rules for each Markdown file
+  smoke.mjs         connects like an AI client and prints what it gets
+  audit.mjs         pulls everything a visitor can get and scans it for leaks
+  registry.mjs      writes server.json for the MCP Registry
+test/
+  engine.test.ts    the engine against a built-in fixture: config, pronouns, which tools appear, provenance, search, feed
+  content.test.ts   your own content as it is now: nothing draft served, every answer sourced, names in step
+```
+
+### Commands
+
+| Command | Does |
+|---|---|
+| `npm run init` | asks eight questions and makes the server yours |
+| `npm run dev` | local server with drafts visible, at `http://localhost:8787` |
+| `npm run dev:live` | local server exactly as it will be online |
+| `npm run smoke [-- <url>]` | connects like an AI client and prints what it gets |
+| `npm run audit [-- <url>]` | scans everything served for private data and `[EDIT` markers |
+| `npm test` | builds the content and runs the tests |
+| `npm run typecheck` | checks the TypeScript |
+| `npm run deploy` | tests, then publishes to Cloudflare |
+| `npm run registry` | writes `server.json` for the MCP Registry |
+
+### Built with
+
+TypeScript on Cloudflare Workers, the official [`@modelcontextprotocol/server`](https://github.com/modelcontextprotocol/typescript-sdk) SDK and `zod`. No web framework, no database. Each request gets a fresh, stateless server, so `GET` and `DELETE` on `/mcp` answer 405, which the MCP spec allows.
+
+## License
+
+- **Code:** [MIT](LICENSE).
+- **The example persona** (Robin Example and everything in `content/` as shipped): [CC0](content/LICENSE), public domain. Copy any of it.
+- **Your own content stays yours.** Forking the template gives you no rights to anyone else's material, and adding your own grants nobody any rights to yours beyond what you choose. If you want to state terms for your content, replace `content/LICENSE` with your own.
+
+Robin Example, Lowfield Dairy Cooperative and every person, source and number in the example are invented. Any resemblance to real people or organisations is coincidental.
+
+---
+
+Made by [Luna Shirley](https://lunashirley.work). See it live at [mcp.lunashirley.work](https://mcp.lunashirley.work).

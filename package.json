@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "private": true,
+  "engines": { "node": ">=22.12" },
   "scripts": {
     "init": "node scripts/init.mjs",
     "dev": "wrangler dev --var SHOW_DRAFTS:1",
