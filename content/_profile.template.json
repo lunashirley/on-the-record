@@ -1,0 +1,55 @@
+{
+  "source": "https://your-website.example/about",
+  "updated": "2026-12-01",
+  "basics": {
+    "headline": "One line under your name, e.g. Fractional COO for food cooperatives",
+    "tagline": "Optional: one sentence in your own words",
+    "location": "Optional: City, Country",
+    "links": { "GitHub": "https://github.com/your-username", "Newsletter": "https://your-newsletter.example" },
+    "availability_note": "Optional: what you're open to right now"
+  },
+  "about": ["Paragraph one about you, in your own words.", "Paragraph two."],
+  "experience": [
+    {
+      "id": "acme",
+      "company": "Acme Ltd",
+      "role": "Head of Operations",
+      "start": "2020-01",
+      "end": null,
+      "location": "Optional",
+      "summary": "Optional: one or two sentences on the role",
+      "key_outcome": "Optional: the main result, with its number"
+    }
+  ],
+  "case_studies": [
+    {
+      "id": "short-lowercase-id",
+      "title": "What you achieved, as a headline",
+      "challenge": "What was broken and why it mattered",
+      "approach": "What you changed",
+      "result": "What happened, with numbers you can stand behind",
+      "tags": ["optional"]
+    }
+  ],
+  "principles": {
+    "headline": "Optional: How I work",
+    "values": ["A short principle", "Another one"],
+    "rules": [{ "title": "A named rule", "text": "One sentence explaining it" }]
+  },
+  "now": { "updated": "2026-12-01", "intro": "What I'm focused on right now.", "focus": ["One thing", "Another thing"] },
+  "projects": {
+    "headline": "Optional: Side projects",
+    "intro": "Optional",
+    "items": [{ "name": "Project name", "context": "Optional: where or when", "description": "What it is" }]
+  },
+  "languages": [{ "language": "English", "proficiency": "native" }],
+  "recommendations": [
+    {
+      "author_name": "Their name",
+      "author_title": "Their current title",
+      "related_role_id": "acme",
+      "date": "2024-05-01",
+      "text": "Their words, quoted exactly, with their permission"
+    }
+  ]
+}

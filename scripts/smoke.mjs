@@ -29,8 +29,12 @@ console.log(`\nsearch("decide first"): ${found.map((r) => r.id).join(", ") || "n
 
 const served = JSON.stringify([tools, prompts, about]);
 if (/\[EDIT/i.test(served)) {
-  console.error("\nFAIL: an [EDIT marker is being served");
-  process.exit(1);
+  if (/^http:\/\/(localhost|127\.0\.0\.1)/.test(url)) {
+    console.log("\nnote: a draft with an [EDIT marker is visible. That's expected with npm run dev, which shows drafts; it never goes online.");
+  } else {
+    console.error("\nFAIL: an [EDIT marker is being served");
+    process.exit(1);
+  }
 }
 console.log("\nsmoke OK");
 await client.close();

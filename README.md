@@ -151,6 +151,8 @@ content/
   context/*.md              public editions of what your own AI works from (decide, sound, build, anything else)
   fit.md                    where you are useful and where you are not
   */_template.md            a starting point for each kind; files starting with _ are never served
+  _profile.template.json    every profile.json field with an example value
+  _fit.template.md          a starting point for fit.md
 ```
 
 **Start with answers.** One question per file, your words pasted in untouched, with a header:
@@ -209,6 +211,8 @@ cd <your-repo>
 npm install
 ```
 
+`npm install` may report a few vulnerabilities. They are in development tools (`npm audit --omit=dev` shows 0 in what ships), so you can ignore them; `npm audit fix` is a different thing from this project's `npm run audit`.
+
 ### 2. Make it yours
 
 ```bash
@@ -226,7 +230,7 @@ It asks eight questions and writes `site.config.json`. Press Enter to accept the
 7. Your GitHub username, for a live feed of your public repos (optional; leave it empty for no feed)
 8. Whether to remove the example persona and start with a minimal profile (yes, unless you want Robin's files to copy from)
 
-It also names your Worker in `wrangler.jsonc` after your name (that becomes part of your address). Running it again later shows your current answers as defaults, keeps your Worker name, and never deletes content: the example is only removed while `content/` is exactly as it came.
+Two settings it doesn't ask about live in `site.config.json` too: `topics` (a short phrase like "operations and supply chains", used in the debate prompt) and `language` (English by default). It also names your Worker in `wrangler.jsonc` after your name (that becomes part of your address). Running it again later shows your current answers as defaults, keeps your Worker name, and never deletes content: the example is only removed while `content/` is exactly as it came.
 
 ### 3. See it on your computer
 
@@ -240,17 +244,17 @@ Open `http://localhost:8787` for the human page. In a second terminal, connect t
 npm run smoke
 ```
 
-You'll see the tools, prompts and the start of your profile. Drafts are visible here; use `npm run dev:live` to see exactly what will be online.
+You'll see the tools, prompts and the start of your profile. Drafts are visible here (smoke says so if one still has an `[EDIT` marker, which is fine locally); use `npm run dev:live` to see exactly what will be online. If port 8787 is busy, run `npm run dev -- --port 8788` and `npm run smoke -- http://localhost:8788/mcp`.
 
 ### 4. Write your material
 
 Start small. A good first version, in about half an hour:
 
-- `content/profile.json`: your headline, two or three `about` paragraphs, your roles and one case study.
+- `content/profile.json`: your headline, two or three `about` paragraphs, your roles and one case study. `content/_profile.template.json` shows every field with an example value; copy the parts you need.
 - Five answers in `content/answers/`, copied from `_template.md`. Start with the questions people actually ask you.
-- `content/fit.md`: three places you help, three where you don't.
+- `content/fit.md` (init leaves a draft from `_fit.template.md`): three places you help, three where you don't.
 
-Every save is checked when the server rebuilds. If something is wrong, the message names the file and the fix, for example `answers/why.md: source is missing (where and when were these words said or written?)`.
+While `npm run dev` runs, every save in `content/` rebuilds the server within a few seconds. If something is wrong, the terminal names the file and the fix, for example `answers/why.md: source is missing (where and when were these words said or written?)`, and the server keeps serving the last good version until you fix it. Changes to `site.config.json` need a restart of `npm run dev`.
 
 ### Your first ten answers in twenty minutes
 
@@ -382,6 +386,8 @@ What it doesn't protect you from: anything you publish is public, and a visiting
 | `Content problems, nothing was built` | a file has a bad header, a published file has `[EDIT`, a long dash, or something that looks like private data | the message names the file and the problem |
 | An answer doesn't show up online | still `status: draft` | set `published`, deploy |
 | `npm run smoke` can't connect | the dev server isn't running | start `npm run dev` in another terminal first |
+| `npm run dev` says the port is in use | another local server is on 8787 | `npm run dev -- --port 8788`, then `npm run smoke -- http://localhost:8788/mcp` |
+| A change to `site.config.json` doesn't show locally | only `content/` is watched | stop `npm run dev` (Ctrl+C) and start it again |
 | A visitor's AI gets 429 | more than 60 requests a minute from one IP | wait a minute; raise `limit` in `wrangler.jsonc` if it keeps happening |
 | `get_recent_activity` says unavailable | GitHub's anonymous limit (60 requests an hour) | run `npx wrangler secret put GITHUB_TOKEN` with a fine-grained token that has no permissions |
 | Deploy says the name is taken | another Worker in your account has that name | change `server_id` in `site.config.json` and `name` in `wrangler.jsonc` to match |
@@ -486,7 +492,7 @@ TypeScript on Cloudflare Workers, the official [`@modelcontextprotocol/server`](
 
 - **Code:** [MIT](LICENSE).
 - **The example persona** (Robin Example and everything in `content/` as shipped): [CC0](content/LICENSE), public domain. Copy any of it.
-- **Your own content stays yours.** Forking the template gives you no rights to anyone else's material, and adding your own grants nobody any rights to yours beyond what you choose. If you want to state terms for your content, replace `content/LICENSE` with your own.
+- **Your own content stays yours.** Forking the template gives you no rights to anyone else's material, and adding your own grants nobody any rights to yours beyond what you choose. `npm run init` removes the example's `content/LICENSE` along with the example; add your own terms there if you want to state any.
 
 Robin Example, Lowfield Dairy Cooperative and every person, source and number in the example are invented. Any resemblance to real people or organisations is coincidental.
 

@@ -103,10 +103,13 @@ if (fresh) {
   };
   writeFileSync(join(content, "profile.json"), JSON.stringify(profile, null, 2) + "\n");
   copyFileSync(join(content, "answers", "_template.md"), join(content, "answers", "first-answer.md"));
+  copyFileSync(join(content, "_fit.template.md"), join(content, "fit.md"));
+  // The shipped LICENSE covers the example only; your own material is yours by default.
+  if (existsSync(join(content, "LICENSE"))) rmSync(join(content, "LICENSE"));
 }
 
 console.log(`
-Done. Your server id is ${config.server_id}. ${fresh ? "The example is gone (git still has it); you have a minimal profile and one draft answer." : isExample ? "The example content is still in content/: rewrite or delete it before you deploy." : "Your content/ was left as it is."}
+Done. Your server id is ${config.server_id}. ${fresh ? "The example is gone (git still has it); you have a minimal profile, one draft answer and a draft fit guide. content/_profile.template.json shows every profile field." : isExample ? "The example content is still in content/: rewrite or delete it before you deploy." : "Your content/ was left as it is."}
 
 Next:
   npm run dev        start your server locally (drafts visible), then open http://localhost:8787
