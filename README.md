@@ -31,7 +31,7 @@ That used to be what reputation and long coffees were for. On The Record is your
 
 ## Why I built it
 
-My website is the short version of me, and a CV is shorter still. Neither holds what people actually want to know before working with someone: how I decide, what I'd push back on, what's hard about working with me, where I'm the wrong person to call. That context used to travel by reputation. Now it increasingly travels through AI, so I wanted mine to be accurate, in my words, and honest about where it stops. So I built a small server for it, and it runs at [mcp.lunashirley.work](https://mcp.lunashirley.work).
+Honestly, this started with my own AI. It kept getting me wrong, overcorrecting for past mistakes without getting the "why", until I taught it how I think and what is important to me. Then it hit me that every other AI asked about me has none of that context, so it guesses. On The Record is that context in my own words, so whatever represents me to an investor, a future colleague or a recruiter knows the WHY behind me, not just my job titles. And when I'm not in the room, you get the next best thing :)). Mine runs at [mcp.lunashirley.work](https://mcp.lunashirley.work).
 
 This repo is the same engine with my content taken out and a fictional person, Robin, put in, so you can make it yours. The honest tradeoff: you still have to write the answers. No template can do that part for you, and it's also the part that makes it feel like you.
 
