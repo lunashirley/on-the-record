@@ -25,7 +25,7 @@
 
 More and more first impressions now happen without you in the room. A recruiter asks ChatGPT about you before the call. An investor asks Claude how you think about pricing. A founder you've never met asks whether you're the right advisor. Each of them gets an answer, stitched together from whatever was scraped, with the gaps filled in confidently. (Ask one about yourself sometime. It's humbling.)
 
-That used to be what reputation and long coffees were for. On The Record gives you a seat at that table again: your personal context, published in a form AI assistants can read and quote. How you think, what you've done, how you decide, how you sound, where you're at your best and where someone else would serve better. All of it in your own words, each piece labelled with where it came from, so when someone's AI asks about you, it hears it from you.
+That used to be what reputation and long coffees were for. On The Record is your personal context for this new era: a version of you that AI assistants can read and quote, so it represents you digitally the way you'd represent yourself. How you think, what you've done, how you decide, how you sound, where you're at your best and where someone else would serve better. All of it in your own words, each piece labelled with where it came from, so when someone's AI asks about you, it hears it from you.
 
 **Under the hood it's a small MCP server you own,** made from this template in under an hour and hosted free on Cloudflare. You write in Markdown; AI clients that speak MCP (Claude, ChatGPT, Cursor and others) read it, quote it with its source, and say so when your material doesn't cover a question. No database, no model inside, nothing for visitors to sign in to, and no record of what they ask.
 
