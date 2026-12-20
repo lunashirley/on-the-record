@@ -17,6 +17,7 @@
     "smoke": "node scripts/smoke.mjs",
     "audit": "node scripts/audit.mjs",
     "registry": "node scripts/registry.mjs",
+    "build:stdio": "node scripts/build-content.mjs && esbuild src/stdio.ts --bundle --platform=node --format=esm --outfile=dist/stdio.mjs --log-level=warning",
     "deploy": "npm test && wrangler deploy"
   },
   "dependencies": {

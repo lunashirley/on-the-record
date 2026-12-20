@@ -2,3 +2,4 @@ node_modules/
 .wrangler/
 src/content.generated.ts
 .dev.vars
+dist/

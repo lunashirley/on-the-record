@@ -500,6 +500,7 @@ src/
   docs.ts           one place that renders and ranks every document (search, fetch, /doc)
   feed.ts           the optional live GitHub feed, screened and cached
   landing.ts        the page a person sees when opening the address in a browser
+  stdio.ts          the same server over stdio (npm run build:stdio)
   leaks.mjs         the leak patterns shared by the build and the feed
 scripts/
   init.mjs          npm run init
@@ -527,6 +528,7 @@ test/
 | `npm run typecheck` | checks the TypeScript |
 | `npm run deploy` | tests, then publishes to Cloudflare |
 | `npm run registry` | writes `server.json` for the MCP Registry |
+| `npm run build:stdio` | builds `dist/stdio.mjs`, the same server over stdio for local clients and directory checks (`node dist/stdio.mjs`) |
 
 ### Built with
 
