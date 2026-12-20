@@ -17,15 +17,19 @@ A personal MCP server that serves what you actually said, labelled with where it
   <a href="#when-something-breaks">When something breaks</a>
 </p>
 
-People already ask AI about each other. A recruiter pastes your name into ChatGPT before a call. An investor asks Claude what you think about pricing. A conference organiser asks for a speaker bio. The AI answers from whatever it scraped, fills the gaps with plausible guesses, and states both with the same confidence.
+People already ask AI about each other. A recruiter pastes your name into ChatGPT before a call. An investor asks Claude what you think about pricing. A conference organiser asks for a speaker bio. The AI answers from whatever it scraped, fills the gaps with plausible guesses, and states both with the same confidence. (Ask one about yourself sometime. It's humbling.)
 
 **on-the-record is a template for publishing an agent-readable profile of yourself as an MCP server.** You write your answers in Markdown, label where each one came from, and deploy it free on Cloudflare. Any AI client that speaks MCP (Claude, ChatGPT, Cursor and others) can then read your own words, quote them with their source, and tell its user when your material doesn't cover a question. There is no database, no model inside, nothing to sign in to and no record of what visitors ask.
 
-The live example is [mcp.lunashirley.work](https://mcp.lunashirley.work), the server this template was extracted from.
+## Why I built it
 
-## Why it exists
+My website is the short version of me. I wanted the AI tools people use to ask about me to have the long version, in my own words, each answer labelled with where it came from, and to say "not covered" instead of improvising. So I built a small server for that, and it runs at [mcp.lunashirley.work](https://mcp.lunashirley.work).
 
-A website is written for people who will read the whole page. An AI reads differently: it wants a specific answer, it needs to know how much to trust it, and when it can't find one it tends to make one up. on-the-record is built around those three facts.
+This repo is the same engine with my content taken out and a fictional person, Robin, put in, so you can swap in your own in under an hour. The honest tradeoff: you still have to write the answers. No template can do that part for you, and it's also the part that makes the whole thing worth connecting to.
+
+## What makes it different
+
+A website is written for people who'll read the whole page. An AI reads differently: it wants a specific answer, it needs to know how much to trust it, and when it can't find one it tends to make one up. on-the-record is built around those three facts.
 
 - **Your words, with provenance.** Every answer carries a source line ("Podcast X, episode 12, May 2026") and a label for what happened to it on the way: `verbatim`, `edited`, `spoken`, `translated` or `website`. Longer write-ups made with AI help are labelled `ai-assisted`. The visiting AI is told what each label means and to say which one it is quoting.
 - **No hallucination surface inside the server.** The server has no language model. It cannot invent, summarise or "improve" anything: it hands over files you wrote, and instructs the visiting AI to keep your words and its own reasoning visibly apart and to say "not covered" instead of guessing.
@@ -149,7 +153,7 @@ content/
   */_template.md            a starting point for each kind; files starting with _ are never served
 ```
 
-**Answers are the heart of it.** One question per file, your words pasted in untouched, with a header:
+**Start with answers.** One question per file, your words pasted in untouched, with a header:
 
 ```markdown
 ---
@@ -175,7 +179,7 @@ The build refuses an answer without a source or with any other label.
 
 **Perspectives and the fit guide** can be drafted with AI from your own material, which is why they are always labelled `ai-assisted` to visitors, and why the visiting AI is told to prefer your answers when both cover a point.
 
-**Context layers** are the most powerful part, and optional. If you already give your own AI a description of how you decide or how you sound, publish a public edition here. Three names switch on extra behaviour:
+**Context layers** are optional, and they do the most. If you already give your own AI a description of how you decide or how you sound, publish a public edition here. Three names switch on extra behaviour:
 
 - `decide.md`: how you judge a plan or draft, ideally with a procedure and output format. Adds the `what-would-<name>-say` review prompt.
 - `sound.md`: your voice. The visiting AI reads it before paraphrasing you at length.
@@ -291,11 +295,11 @@ To serve it at something like `mcp.yourname.com`, your domain's DNS must be on C
 
 ## Writing good answers
 
-The server is only as good as the answers in it. A few things that make the difference:
+Visitors' AIs can only quote what you put in. What helps most:
 
 - **Your words first.** Paste what you actually said or wrote, typos fixed at most. If you trimmed it, say `edited`. The point is that a visitor's AI can quote you and be right.
 - **Always say where it came from.** "Podcast X, episode 22, September 2026" tells a reader how much context the answer had and when you held that view. Views change; dates make that visible.
-- **Don't write essays "in your voice".** It is tempting to have AI generate fifty polished answers in your style. Then the server is a model's guess at you with your name on it, which is the exact thing it exists to avoid. If you want AI help, use it for perspectives (labelled `ai-assisted`) and keep answers human.
+- **Don't write essays "in your voice".** It's tempting to have AI generate fifty polished answers in your style. Then the server is a model's guess at you with your name on it, which is exactly what it exists to avoid (and a small identity crisis). If you want AI help, use it for perspectives (labelled `ai-assisted`) and keep answers human.
 - **Answer the questions people actually ask.** Your last ten intro calls, the questions after your talks, what recruiters always ask. A short real answer beats a long hypothetical one.
 - **Write the uncomfortable ones.** "What is hard about working with you?", "Who should not hire you?", "What would you do differently?" These are what a diligent visitor's AI looks for, and a server with only flattering answers reads like marketing.
 - **One question per file.** Small answers are easier for an AI to find, quote and cite.
@@ -384,7 +388,7 @@ The Model Context Protocol is an open standard that lets AI clients use outside 
 
 ### Why not just a web page?
 
-A page is fine for people. An AI visiting a page gets a wall of text with no signal about which sentences are yours, which are marketing copy and how old each is. Here every piece arrives with a type, a source and a label, plus instructions on how to quote it. And the AI can ask for exactly the answer it needs instead of skimming.
+A page is fine for people. An AI reading one gets a wall of text with no signal about which sentences are yours, which are marketing copy and how old each is. Here every piece arrives with a type, a source and a label, plus instructions on how to quote it. And the AI can ask for exactly the answer it needs instead of skimming.
 
 ### Does it cost anything?
 
@@ -392,7 +396,7 @@ Not on Cloudflare's free Workers plan, which covers 100,000 requests a day. Ther
 
 ### Is there an AI in the server?
 
-No. That is the point. The server hands over documents; the visitor's own AI reads and reasons. Nothing in the server can make up an answer.
+No. The server hands over documents; the visitor's own AI reads and reasons. Nothing in the server can make up an answer, which is why it was built this way.
 
 ### Can I keep it private?
 
@@ -420,10 +424,10 @@ Your copy doesn't update itself. To pull improvements, add this repository as a 
 
 ## Limits and non-goals
 
-- **It is not a chatbot of you.** There is no persona, no "talk to my AI twin". It serves your material; the visitor's AI does the talking and is told to keep your words and its reasoning apart.
+- **It's not a chatbot of you.** There's no persona and no "talk to my AI twin". It serves your material; the visitor's AI does the talking and is told to keep your words and its reasoning apart.
 - **It doesn't learn.** Nothing a visitor says changes the server. You update it by editing files.
-- **It doesn't verify you are you.** Anyone can publish a server under any name. Link to yours from places people already trust, like your website or LinkedIn.
-- **No analytics.** You won't know who asked what. That is a choice, not a missing feature.
+- **It doesn't verify you're you.** Anyone can publish a server under any name. Link to yours from places people already trust, like your website or LinkedIn.
+- **No analytics.** You won't know who asked what, by design.
 - **No CMS.** You edit Markdown and JSON in a text editor or on GitHub.
 - **Keyword search, not semantic search.** `search` is a simple keyword ranking (BM25). It is fast, needs no model and keeps queries in memory only, and it will miss synonyms. The question lists in each tool's description cover most of what a visiting AI needs.
 - **One person per server.**
