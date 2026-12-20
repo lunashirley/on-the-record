@@ -38,18 +38,17 @@ interface Repo {
 
 // Strip invisible and control characters and normalize before the leak screen, so a zero-width space cannot hide an email from it.
 const INVISIBLE = /[\p{Cf}\p{Zl}\p{Zp}\p{Co}\p{Cn}\u034F\u115F\u1160\u2800\u3164\uFFA0\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu;
-const clean = (s: unknown) =>
-  Array.from(
-    String(s ?? "")
-      .replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ")
-      .replace(INVISIBLE, "")
-      .normalize("NFKC")
-      .replace(INVISIBLE, "")
-      .trim(),
-  )
-    .slice(0, 200)
-    .join("");
 const leaky = (s: string) => Object.values(LEAKS).some((re) => re.test(s));
+// Screened before it is cut, so a secret straddling the cut cannot slip past; a leaky value becomes "".
+const clean = (s: unknown) => {
+  const full = String(s ?? "")
+    .replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ")
+    .replace(INVISIBLE, "")
+    .normalize("NFKC")
+    .replace(INVISIBLE, "")
+    .trim();
+  return leaky(full) ? "" : Array.from(full).slice(0, 200).join("");
+};
 const escapeMd = (s: string) => s.replace(/[\\[\]()<>!#*_`]/g, "\\$&");
 
 async function get(deps: FeedDeps, path: string): Promise<unknown> {
@@ -68,23 +67,24 @@ async function render(deps: FeedDeps): Promise<{ text: string; partial: boolean 
   const recent = repos
     .filter((r) => !r.fork && !r.archived && now - Date.parse(r.pushed_at) <= RECENT_DAYS * 86400_000)
     .map((r) => ({ name: clean(r.name), description: clean(r.description), pushed: clean(r.pushed_at).slice(0, 10) }))
-    .filter((r) => /^[A-Za-z0-9._-]+$/.test(r.name) && !leaky(r.name + "\n" + r.description))
+    .filter((r) => /^[A-Za-z0-9._-]+$/.test(r.name))
     .slice(0, MAX_REPOS);
   let partial = false;
   const blocks = await Promise.all(
     recent.map(async (r) => {
       let titles: string[] = [];
+      let failed = false;
       try {
         const commits = (await get(deps, `/repos/${user}/${encodeURIComponent(r.name)}/commits?per_page=5`)) as Commit[];
         titles = commits
           .filter((c) => c.author?.login?.toLowerCase() === deps.user.toLowerCase())
           .map((c) => clean(String(c.commit?.message ?? "").split("\n")[0]))
-          .filter((t) => t && !leaky(t))
+          .filter(Boolean)
           .slice(0, 5);
       } catch {
-        partial = true;
+        partial = failed = true;
       }
-      return [`## ${r.name}`, r.description && escapeMd(r.description), `https://github.com/${user}/${r.name}`, `Last push: ${r.pushed}`, ...titles.map((t) => `- ${escapeMd(t)}`)]
+      return [`## ${r.name}`, r.description && escapeMd(r.description), `https://github.com/${user}/${r.name}`, `Last push: ${r.pushed}`, ...titles.map((t) => `- ${escapeMd(t)}`), failed && "(commit titles unavailable right now)"]
         .filter(Boolean)
         .join("\n");
     }),

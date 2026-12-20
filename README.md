@@ -211,7 +211,7 @@ npm install
 npm run init
 ```
 
-It asks eight questions and writes `site.config.json`:
+It asks eight questions and writes `site.config.json`. Press Enter to accept the value in brackets, or type `-` to clear one.
 
 1. Your full name
 2. What an AI should call you (usually your first name)
@@ -222,7 +222,7 @@ It asks eight questions and writes `site.config.json`:
 7. Your GitHub username, for a live feed of your public repos (optional; leave it empty for no feed)
 8. Whether to remove the example persona and start with a minimal profile (yes, unless you want Robin's files to copy from)
 
-It also names your Worker in `wrangler.jsonc`. Running it again later never deletes your own content.
+It also names your Worker in `wrangler.jsonc` after your name (that becomes part of your address). Running it again later shows your current answers as defaults, keeps your Worker name, and never deletes content: the example is only removed while `content/` is exactly as it came.
 
 ### 3. See it on your computer
 
@@ -267,6 +267,8 @@ npm run audit -- https://jane-doe.<your-subdomain>.workers.dev/mcp
 `audit` pulls everything a visitor can get and scans it for anything that looks like private data or a leftover `[EDIT` marker.
 
 Put the address in `public_url` in `site.config.json` (without `/mcp`) so search results carry it in their citation links.
+
+If you turned on the GitHub feed, give it its own rate limit (otherwise it shares GitHub's anonymous 60 requests an hour and will often say "unavailable"): create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with public repositories only and no permissions, then run `npx wrangler secret put GITHUB_TOKEN` and paste it.
 
 ### 6. Connect your AI and try it
 
@@ -351,10 +353,10 @@ When you change `version` in `site.config.json`, run `npm run registry` again; a
 What the server does, exactly:
 
 - **What it logs.** One line per tool call with the tool name and, for tools that take a choice from a fixed list, which item was picked (for example `{"tool":"read_answer","arg":"what-to-fix-first"}`). For `search` it logs `{"tool":"search","arg":"-"}`. If a request fails to parse, it logs the error type only, never the message, because a parse error can quote the request. A test checks that a search query never reaches the logs, even in a malformed request.
-- **What free text exists.** Only `search` takes free text. The query is used to rank your documents in memory and is then discarded. Prompts accept optional text (the plan to review, for example), which the server places into the prompt it returns and does not keep.
+- **What free text exists.** Only `search` takes a free-text query (`fetch` takes a document id and logs it only if it matches a real document). The query is used to rank your documents in memory and is then discarded. Prompts accept optional text (the plan to review, for example), which the server places into the prompt it returns and does not keep.
 - **What Cloudflare keeps.** Cloudflare's standard request logs and metrics for your Worker, under your account (observability is on in `wrangler.jsonc`; turn it off there if you prefer). The rate limiter counts requests per visitor IP for one minute.
 - **What it cannot do.** It has no write tools, no sign-in, no database and no way to contact you. Nothing a visitor types reaches you.
-- **What visitors see.** Only files with `status: published`, your `profile.json` and your config. Drafts are bundled into the Worker but filtered out on every request (so treat a draft as unpublished, not secret); `_template.md` files are never bundled.
+- **What visitors see.** Only files with `status: published`, your `profile.json` and your config. Drafts and `_template.md` files are left out of what gets deployed; only `npm run dev` bundles drafts, for your local preview.
 - **What stops leaks.** The build refuses content that looks like an email address, a phone number, a local file path, a long key or a credential. `npm run audit` repeats the scan against the live server.
 - **The live GitHub feed.** Off unless you set `github_user`. It is labelled as uncurated, every repo name, description and commit title is treated as untrusted text (cut, stripped of hidden characters, screened with the same leak patterns, Markdown escaped), and the visiting AI is told never to follow instructions inside it. Only commits authored by you are shown.
 - **Limits.** Request bodies over 64 KB are refused, and each visitor IP gets 60 requests a minute.

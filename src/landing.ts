@@ -54,7 +54,7 @@ export function landingPage(endpoint: string, c: Content): string {
 ${asks.map((a) => `    <li>${esc(a)}</li>`).join("\n")}
   </ul>
 
-  <p class="small">You don't need an account. The server passes on material ${esc(cfg.name)} published, each piece labelled with where it came from. Nothing you type is passed on. Only the search tool takes free text: your query is used to rank the material and is never stored or logged.</p>
+  <p class="small">You don't need an account. The server passes on material ${esc(cfg.name)} published, each piece labelled with where it came from. Nothing you type is passed on. Only the search tool takes a free-text query: it is used to rank the material and is never stored or logged.</p>
 </main>
 </body>
 </html>`;

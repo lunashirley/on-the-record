@@ -46,9 +46,11 @@ export function validateProfile(pr) {
   const cases = new Set();
   for (const c of pr.case_studies ?? []) {
     if (!c.id || !c.title || !c.challenge || !c.approach || !c.result) p.push(`${at}: every case study needs id, title, challenge, approach and result`);
+    const slug = String(c.id ?? "").replace(/^cs-/, "");
     if (c.id && !/^[a-z0-9-]+$/.test(c.id)) p.push(`${at}: case study id "${c.id}" must be lowercase-with-hyphens`);
-    if (cases.has(c.id)) p.push(`${at}: case study id "${c.id}" is used twice`);
-    cases.add(c.id);
+    if (c.id && !slug) p.push(`${at}: case study id "${c.id}" needs a name after cs-`);
+    if (cases.has(slug)) p.push(`${at}: case study id "${c.id}" is used twice (a leading cs- is ignored)`);
+    cases.add(slug);
   }
   for (const r of pr.recommendations ?? []) {
     if (!r.author_name || !r.text) p.push(`${at}: every recommendation needs author_name and text`);

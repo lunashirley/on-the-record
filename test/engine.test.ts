@@ -4,6 +4,7 @@ import { FOOTER, UNAVAILABLE, forgetFeed, header, recentActivity } from "../src/
 import { landingPage } from "../src/landing";
 import { parseDoc } from "../scripts/parse-doc.mjs";
 import { validateConfig, validateProfile } from "../scripts/validate.mjs";
+import { LEAKS } from "../src/leaks.mjs";
 import { connect, content, textOf } from "./fixture";
 
 const live = (over = {}, cfg = {}) => visible(content(over, cfg), false);
@@ -34,6 +35,11 @@ describe("identity comes from the config", () => {
     expect((await connect(live())).getServerVersion()?.icons).toBeUndefined();
     const client = await connect(live({}, { icon_url: "https://kim.test/icon.png" }));
     expect(client.getServerVersion()?.icons?.[0]?.src).toBe("https://kim.test/icon.png");
+  });
+
+  it("falls back to server_id when the short name has no Latin letters", async () => {
+    const client = await connect(live({}, { short_name: "\u674e\u96f7" }));
+    expect((await client.listPrompts()).prompts.map((p) => p.name)).toContain("what-would-kim-fixture-say");
   });
 
   it("names the review prompt after the short name", async () => {
@@ -174,6 +180,13 @@ describe("config and profile checks", () => {
     const early = { ...content().profile, recommendations: [{ author_name: "Ann", text: "Good", related_role_id: "acme", date: "2019-01-01" }] };
     expect(validateProfile(early).join()).toContain("before that role began");
     expect(validateProfile({ ...content().profile, basics: { headline: "H", name: "X" } }).join()).toContain("site.config.json");
+    const twice = { ...content().profile, case_studies: [...content().profile.case_studies, { ...content().profile.case_studies[0], id: "big-win" }] };
+    expect(validateProfile(twice).join()).toContain("used twice");
+  });
+  it("leak patterns catch secrets but not ordinary sentences", () => {
+    const hits = (t: string) => Object.values(LEAKS).some((re) => re.test(t));
+    for (const bad of ["mail robin@example.org", "api_key = abc123", "password: hunter2", "C:\\Users\\me", "+44 7700 900123"]) expect(hits(bad), bad).toBe(true);
+    for (const ok of ["The secret sauce is: patience", "a token of thanks = a good lunch", "Nine days to two in one season"]) expect(hits(ok), ok).toBe(false);
   });
 });
 
@@ -246,6 +259,7 @@ describe("live GitHub activity", () => {
       String(url).includes("/users/") ? json([{ name: "tool", description: "x", pushed_at: "2026-12-19T00:00:00Z", fork: false, archived: false }]) : new Response("limited", { status: 403 })) as unknown as typeof fetch;
     const out = await recentActivity({ ...deps, fetch: f, cache });
     expect(out).toContain("## tool");
+    expect(out).toContain("(commit titles unavailable right now)");
     expect(puts).toEqual(["public, max-age=300"]);
   });
 });

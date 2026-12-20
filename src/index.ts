@@ -86,7 +86,7 @@ async function serveMcp(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const { pathname } = url;
+    const pathname = url.pathname.replace(/\/+$/, "") || "/";
     if (pathname === "/mcp") return withCors(await serveMcp(request, env), request);
     if (pathname.startsWith("/doc/") && request.method === "GET") {
       let id: string;

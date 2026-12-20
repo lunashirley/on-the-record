@@ -71,6 +71,11 @@ describe("http edge", () => {
     expect(res.headers.get("Retry-After")).toBe("60");
   });
 
+  it("accepts the endpoint with a trailing slash", async () => {
+    const res = await worker.fetch(new Request(URL_ + "/", { method: "OPTIONS" }), {});
+    expect(res.status).toBe(204);
+  });
+
   it("answers CORS preflight and refuses GET on /mcp", async () => {
     const pre = await worker.fetch(new Request(URL_, { method: "OPTIONS", headers: { "Access-Control-Request-Headers": "content-type" } }), {});
     expect(pre.status).toBe(204);

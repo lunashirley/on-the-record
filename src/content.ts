@@ -86,7 +86,8 @@ export interface Content {
 export function words(cfg: Config) {
   const [they, them, their] =
     cfg.pronouns === "she/her" ? ["she", "her", "her"] : cfg.pronouns === "he/him" ? ["he", "him", "his"] : ["they", "them", "their"];
-  return { name: cfg.name, short: cfg.short_name, they, them, their, slug: cfg.short_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") };
+  const slug = cfg.short_name.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return { name: cfg.name, short: cfg.short_name, they, them, their, slug: slug || cfg.server_id };
 }
 
 export const caseSlug = (c: CaseStudy) => c.id.replace(/^cs-/, "");
