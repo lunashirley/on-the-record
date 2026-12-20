@@ -1,0 +1,17 @@
+{
+  "name": "Robin Example",
+  "short_name": "Robin",
+  "pronouns": "they/them",
+  "describe_as": "a fictional fractional COO for food and farming cooperatives, used as the example persona of the on-the-record template",
+  "topics": "operations, cooperatives and supply chains",
+  "language": "English",
+  "site_url": "",
+  "contact_url": "https://github.com/lunashirley/on-the-record",
+  "contact_label": "the on-the-record repository",
+  "icon_url": "",
+  "github_user": "",
+  "public_url": "",
+  "server_id": "robin-example",
+  "version": "1.0.0",
+  "allow_long_dashes": false
+}

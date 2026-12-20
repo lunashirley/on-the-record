@@ -1,0 +1,33 @@
+{
+  "name": "on-the-record",
+  "version": "1.0.0",
+  "description": "Publish an agent-readable profile of yourself as an MCP server: your own words, labelled with where they came from, on free Cloudflare hosting.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "init": "node scripts/init.mjs",
+    "dev": "wrangler dev --var SHOW_DRAFTS:1",
+    "dev:live": "wrangler dev",
+    "content": "node scripts/build-content.mjs",
+    "typecheck": "tsc",
+    "pretest": "node scripts/build-content.mjs",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "audit": "node scripts/audit.mjs",
+    "registry": "node scripts/registry.mjs",
+    "deploy": "npm test && wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261125.1",
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^26.6.10",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.168.0"
+  }
+}

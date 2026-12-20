@@ -1,0 +1,78 @@
+{
+  "source": "https://github.com/lunashirley/on-the-record/tree/main/content",
+  "updated": "2026-12-01",
+  "basics": {
+    "headline": "Fractional COO for food and farming cooperatives (fictional example persona)",
+    "tagline": "I make member-owned businesses run on time without running their people into the ground.",
+    "location": "Lisbon, Portugal",
+    "links": {},
+    "availability_note": "Robin is a made-up person. This profile exists to show what an on-the-record server looks like. In the story, Robin takes two fractional clients at a time and is booked until spring."
+  },
+  "about": [
+    "Robin Example is a fictional person, written to demonstrate this template. Every company, number and quote below is invented.",
+    "In the story: I spent eleven years running operations for a regional dairy cooperative, then went independent. Today I work two days a week each with two cooperatives, usually after a bad season has shown everyone where the process breaks.",
+    "I care about boring reliability. A truck that leaves on time every day beats a dashboard that explains why it didn't."
+  ],
+  "experience": [
+    {
+      "id": "independent",
+      "company": "Independent",
+      "role": "Fractional COO",
+      "start": "2023-03",
+      "end": null,
+      "location": "Lisbon",
+      "summary": "Two cooperatives at a time, two days a week each, for six to twelve months.",
+      "key_outcome": "Five engagements finished, each handed over to a full-time operations lead."
+    },
+    {
+      "id": "lowfield",
+      "company": "Lowfield Dairy Cooperative (fictional)",
+      "role": "Director of Operations",
+      "start": "2012-01",
+      "end": "2023-02",
+      "location": "Somerset, UK",
+      "summary": "Ran collection, processing and distribution for 140 member farms.",
+      "key_outcome": "Order backlog in peak season cut from nine days to two."
+    }
+  ],
+  "case_studies": [
+    {
+      "id": "peak-season-backlog",
+      "title": "Cutting a peak-season order backlog from nine days to two",
+      "challenge": "Every spring, orders at Lowfield piled up for over a week. The usual answer was overtime and temporary drivers, which cost more each year and fixed nothing.",
+      "approach": "We mapped every handoff between order desk, plant and dispatch, and found that most of the delay sat in two queues nobody owned. We gave each queue an owner and a daily cut-off, and moved route planning to the afternoon before.",
+      "result": "Peak backlog went from nine days to two in one season, with less overtime than the year before.",
+      "tags": ["operations", "cooperatives"]
+    }
+  ],
+  "principles": {
+    "headline": "How Robin runs operations",
+    "values": [
+      "Fix the handoffs before you add headcount.",
+      "Every queue has one named owner.",
+      "Members are owners, not customers. Explain decisions to them like owners."
+    ],
+    "rules": [
+      { "title": "Measure the wait, not the work", "text": "Most delay lives between steps, not inside them." },
+      { "title": "Leave in a year", "text": "A fractional role is done when a full-time person can run it without me." }
+    ]
+  },
+  "now": {
+    "updated": "2026-11-20",
+    "intro": "What I'm spending my weeks on this winter.",
+    "focus": ["A fruit cooperative moving from paper dispatch notes to a shared schedule", "Writing up the handoff method as a short field guide"]
+  },
+  "languages": [
+    { "language": "English", "proficiency": "native" },
+    { "language": "Portuguese", "proficiency": "professional" }
+  ],
+  "recommendations": [
+    {
+      "author_name": "Sam Placeholder (fictional)",
+      "author_title": "Chair, Lowfield Dairy Cooperative",
+      "related_role_id": "lowfield",
+      "date": "2023-02-14",
+      "text": "Robin never once blamed a driver for a late truck. They went looking for the queue that made it late, and they usually found it by lunchtime."
+    }
+  ]
+}
