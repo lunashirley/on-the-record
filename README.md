@@ -229,6 +229,7 @@ The build refuses an answer without a source or with any other label.
 
 - `decide.md`: how you judge a plan or draft, ideally with a procedure and output format. Adds the `what-would-<name>-say` review prompt.
 - `sound.md`: your voice. The visiting AI reads it before paraphrasing you at length.
+- `decide.md` and `sound.md` together add the `answer-as-<name>` prompt: a visitor asks you anything, interview style, and their AI predicts your answer, reasoned with your decision lens and written in your voice. Every answer opens with "AI prediction in <name>'s style, not <their> words.", and the AI is told never to invent facts about you. Without it, careful AIs only quote you and decline what you haven't answered.
 - `build.md`: how you work day to day (tools, rituals, rules). Adds the `work-like-<name>` prompt.
 
 Any other file name is served as a plain layer.

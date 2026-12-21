@@ -81,6 +81,19 @@ describe("tools and prompts appear only when their content exists", () => {
     expect(d).not.toContain('"build"');
   });
 
+  it("decide plus sound adds a labelled answer-as prediction prompt that still forbids invented facts", async () => {
+    const client = await connect(live());
+    expect((await client.listPrompts()).prompts.map((p) => p.name)).toContain("answer-as-kim");
+    const text = JSON.stringify(await client.getPrompt({ name: "answer-as-kim", arguments: { question: "Would you join a cash-burning rocket ship?" } }));
+    expect(text).toContain("cash-burning rocket ship");
+    expect(text).toMatch(/AI prediction in Kim's style, not \w+ words\./);
+    expect(text).toMatch(/Never invent facts about/);
+    expect(text).not.toMatch(/Do not guess what/);
+    expect(client.getInstructions() ?? "").toContain("answer-as-kim");
+    const noSound = live({ context: [{ slug: "decide", title: "D", summary: "S", status: "published", body: "x" }] });
+    expect((await (await connect(noSound)).listPrompts()).prompts.map((p) => p.name)).not.toContain("answer-as-kim");
+  });
+
   it("a build layer adds the work-like prompt", async () => {
     const c = live({ context: [{ slug: "build", title: "B", summary: "S", status: "published", body: "x" }] });
     expect((await (await connect(c)).listPrompts()).prompts.map((p) => p.name)).toContain("work-like-kim");

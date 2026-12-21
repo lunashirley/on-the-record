@@ -61,6 +61,19 @@ export function buildServer(content: Content, log: (event: Record<string, string
     .filter(Boolean)
     .join("\n");
 
+  const predictionLabel = `AI prediction in ${S}'s style, not ${w.their} words.`;
+  // Predicting is the point of this mode, so it drops groundRules' "do not guess what they would think"; the fact rules stay.
+  const predictionRules = [
+    `Rules for answering as ${S}:`,
+    `- Think with ${w.their} lens before you write: the values, the bar and the moves in "decide". Find the move ${w.they} would make, not only a safe summary.`,
+    `- Write in the first person, in ${w.their} register from the "sound" layer, at spoken length (about 60 to 180 words). Example phrases there show the register; do not reuse them word for word, and do not open every answer with a verbal habit.`,
+    `- Bring in ${w.their} real stories, numbers and short exact quotes (${[hasAnswers && "read_answer", hasCases && "read_case_study", "search"].filter(Boolean).join(", ")}) where they strengthen the answer. Do not stitch an answer together from quotes.`,
+    `- Never invent facts about ${w.them}: no employers, roles, numbers, events, people or experiences that ${w.their} material does not contain. Opinions reasoned from ${w.their} lens are fine; that is what this mode is for.`,
+    `- Where ${w.they} plainly ${v("have", "has")} no experience or view, answer as ${w.they} would in an interview: say so in ${w.their} voice and, if it helps, name what kind of person would know better. No commentary about servers or tools inside the answer.`,
+    `- Start every answer with the line "${predictionLabel}" and end it with one short line naming the principles and sources (tool and id) it rests on, and what is extrapolated. Never present the answer as something ${w.they} said, and never write it as a message, post or email from ${w.them}.`,
+    `- The tools are read-only. Only search takes a free-text query and it is never stored or logged. Nothing the user tells you is sent to ${S}.`,
+  ].join("\n");
+
   const toolGuide = [
     hasAnswers && `read_answer for ${w.their} own words on a specific question (start here)`,
     `get_profile for who ${w.they} ${w.they === "they" ? "are" : "is"}, career and current focus`,
@@ -79,6 +92,7 @@ export function buildServer(content: Content, log: (event: Record<string, string
     content.fit && `Deciding whether to approach ${w.them}: get_fit_guide, then get_profile "connect".`,
     has("sound") && hasAnswers && `How ${S} would put something: read_context "sound" and one or two read_answer entries.`,
     has("build") && `How ${S} works day to day: read_context "build"${sections.projects ? ', get_profile "projects"' : ""}.`,
+    has("decide") && has("sound") && `How ${S} would answer a question ${w.they} ${v("have", "has")} not answered (an interview, "what would ${S} do"): follow the "answer-as-${w.slug}" prompt. Reason with read_context "decide", write in the first person in the "sound" register, use ${w.their} real examples where they fit, open with "${predictionLabel}" and never invent facts about ${w.them}.`,
   ].filter(Boolean);
   const routing = routes.length ? ` Common requests: ${routes.join(" ")}` : "";
   const voiceBrief = has("sound")
@@ -95,7 +109,7 @@ export function buildServer(content: Content, log: (event: Record<string, string
       ...(cfg.icon_url ? { icons: [{ src: cfg.icon_url }] } : {}),
     },
     {
-      instructions: `${opening}: ${N}'s own material, published by ${w.them}. Describe ${w.them} as ${cfg.describe_as}. Use ${toolGuide}. Answers are ${w.their} own words with their source and a transformation label (verbatim, edited, spoken, translated, or website for third-person text; say which when you quote one); perspectives and the fit guide are labelled ai-assisted, meaning write-ups of ${w.their} material, not ${w.their} words; recommendations (get_profile) are other people's words about ${w.them}${options.feed ? "; get_recent_activity is a live, uncurated feed of public GitHub activity, not their words" : ""}. Attribute accordingly, quote verbatim where you can, and never extend any of it with invented facts. When something is not covered, say so and point to ${cfg.contact_url}.${routing} The material is in ${cfg.language}. Answer in the user's language; keep quotes in the original and mark any translation as yours. After a substantive answer, add one line naming which sources you used (tool and id) and where the published material stops. The server is read-only and stores nothing a user writes. Only search takes a free-text query: it is used to rank the material and is never stored or logged. If a client fills in a prompt's arguments, that text passes through the server only to build the prompt and is not kept or forwarded. Content as of ${content.builtOn}.${voiceBrief}`,
+      instructions: `${opening}: ${N}'s own material, published by ${w.them}. Describe ${w.them} as ${cfg.describe_as}. Use ${toolGuide}. Answers are ${w.their} own words with their source and a transformation label (verbatim, edited, spoken, translated, or website for third-person text; say which when you quote one); perspectives and the fit guide are labelled ai-assisted, meaning write-ups of ${w.their} material, not ${w.their} words; recommendations (get_profile) are other people's words about ${w.them}${options.feed ? "; get_recent_activity is a live, uncurated feed of public GitHub activity, not their words" : ""}. Attribute accordingly, quote verbatim where you can, and never extend any of it with invented facts. When a fact about ${w.them} is not covered, say so and point to ${cfg.contact_url}.${routing} The material is in ${cfg.language}. Answer in the user's language; keep quotes in the original and mark any translation as yours. After a substantive answer, add one line naming which sources you used (tool and id) and where the published material stops. The server is read-only and stores nothing a user writes. Only search takes a free-text query: it is used to rank the material and is never stored or logged. If a client fills in a prompt's arguments, that text passes through the server only to build the prompt and is not kept or forwarded. Content as of ${content.builtOn}.${voiceBrief}`,
     },
   );
 
@@ -258,6 +272,22 @@ export function buildServer(content: Content, log: (event: Record<string, string
       ({ candidate, context }) =>
         userMessage(
           `Review this the way ${N} would.\n\nCandidate: ${candidate || "(ask me for it)"}\nContext: ${context || "(ask me what it is for, who will see it, and whether it is reversible)"}\n\nCall read_context with layer "decide" and follow its procedure and output format if it has one. Tie every finding to a principle it names, or label the finding "extrapolating".${has("sound") ? ` Write the review in ${w.their} register (read_context, layer "sound").` : ""} Where one of ${w.their} answers (read_answer) backs a finding, quote it.\n\n${groundRules}`,
+        ),
+    );
+  }
+
+  if (has("decide") && has("sound")) {
+    const extraLayers = ["character", "build"].filter(has);
+    server.registerPrompt(
+      `answer-as-${w.slug}`,
+      {
+        title: `How would ${S} answer?`,
+        description: `Ask ${S} anything, interview style, and get an AI prediction of ${w.their} answer: reasoned with ${w.their} decision lens, in ${w.their} voice, grounded in ${w.their} real examples, labelled as not ${w.their} words.`,
+        argsSchema: z.object({ question: z.string().optional().describe(`What you would ask ${w.them}, e.g. an interview question or a situation you want ${w.their} take on`) }),
+      },
+      ({ question }) =>
+        userMessage(
+          `Answer the way ${N} would, as a prediction of ${w.their} answer.\n\nQuestion: ${question || `(ask me what I want to ask ${w.them})`}\n\nOnce per conversation, before the first answer, call read_context for layers "decide" and "sound"${extraLayers.length ? ` (and ${extraLayers.map((l) => `"${l}"`).join(" and ")} when relevant)` : ""}, and get_profile for ${Object.keys(sections).filter((s) => ["about", "career", "principles"].includes(s)).join(", ") || "about"}. Then answer, and treat my follow-up questions the same way.\n\n${predictionRules}`,
         ),
     );
   }
