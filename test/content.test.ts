@@ -71,6 +71,15 @@ describe("http edge", () => {
     expect(res.headers.get("Retry-After")).toBe("60");
   });
 
+  it("answers OAuth discovery with 404, not a redirect, so clients see a server without sign-in", async () => {
+    const origin = new URL(URL_).origin;
+    for (const path of ["/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server"]) {
+      const res = await worker.fetch(new Request(origin + path), {});
+      expect(res.status, path).toBe(404);
+      expect(res.headers.get("Content-Type"), path).toBe("application/json");
+    }
+  });
+
   it("accepts the endpoint with a trailing slash", async () => {
     const res = await worker.fetch(new Request(URL_ + "/", { method: "OPTIONS" }), {});
     expect(res.status).toBe(204);

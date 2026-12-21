@@ -88,6 +88,10 @@ export default {
     const url = new URL(request.url);
     const pathname = url.pathname.replace(/\/+$/, "") || "/";
     if (pathname === "/mcp") return withCors(await serveMcp(request, env), request);
+    // Clients probe OAuth metadata here; a 404 means "no sign-in", while a redirect to HTML can break them.
+    if (pathname.includes("/.well-known/")) {
+      return withCors(new Response(JSON.stringify({ error: "not_found" }), { status: 404, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" } }), request);
+    }
     if (pathname.startsWith("/doc/") && request.method === "GET") {
       let id: string;
       try {
